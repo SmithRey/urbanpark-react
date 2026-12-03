@@ -3,12 +3,13 @@
   "outputDirectory": "dist",
   "installCommand": "npm install && npm install --prefix server --omit=optional",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "includeFiles": "server/dist/**",
       "maxDuration": 60
     }
   },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

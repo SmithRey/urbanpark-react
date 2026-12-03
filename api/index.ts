@@ -26,6 +26,11 @@ export default async function vercelHandler(req: unknown, res: unknown) {
     const r = res as { statusCode?: number; setHeader: (k: string, v: string) => void; end: (b: string) => void }
     r.statusCode = 500
     r.setHeader('Content-Type', 'application/json')
-    r.end(JSON.stringify({ ok: false, message: 'Error al iniciar la API en Vercel.' }))
+    r.end(
+      JSON.stringify({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Error al iniciar la API en Vercel.',
+      }),
+    )
   }
 }

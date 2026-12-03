@@ -53,18 +53,28 @@ function jwtLooksWeak(secret: string): boolean {
   return WEAK_JWT_MARKERS.some((m) => lower.includes(m))
 }
 
-if (isProduction && jwtLooksWeak(jwtSecret)) {
-  console.error(
-    'En producción JWT_SECRET debe ser largo (≥32 caracteres) y no usar valores de ejemplo ni de desarrollo.',
-  )
-  process.exit(1)
-}
+const corsOrigin =
+  process.env.CORS_ORIGIN?.trim() ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined) ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined)
 
-const corsOrigin = process.env.CORS_ORIGIN?.trim() || undefined
-
-if (isProduction && !corsOrigin) {
-  console.error('En producción define CORS_ORIGIN con la URL de tu frontend (ej. https://tu-app.vercel.app).')
-  process.exit(1)
+export function assertProductionConfig(): void {
+  if (!isProduction) return
+  if (jwtLooksWeak(jwtSecret)) {
+    throw new Error(
+      'En producción JWT_SECRET debe ser largo (≥32 caracteres) y no usar valores de ejemplo ni de desarrollo.',
+    )
+  }
+  if (!corsOrigin) {
+    throw new Error('En producción define CORS_ORIGIN o despliega en Vercel (VERCEL_URL).')
+  }
+  if (dbBackend === 'supabase') {
+    if (!process.env.SUPABASE_URL?.trim() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+      throw new Error('Con DB_BACKEND=supabase necesitas SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.')
+    }
+  }
 }
 
 function envFlag(name: string, defaultValue: boolean): boolean {
@@ -92,13 +102,6 @@ function resolveDbBackend(): DbBackend {
 }
 
 const dbBackend = resolveDbBackend()
-
-if (dbBackend === 'supabase' && isProduction) {
-  if (!process.env.SUPABASE_URL?.trim() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
-    console.error('Con DB_BACKEND=supabase necesitas SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.')
-    process.exit(1)
-  }
-}
 
 export const config = {
   port: Number(process.env.PORT ?? 3001),
