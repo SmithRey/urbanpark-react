@@ -2,8 +2,13 @@
   "buildCommand": "npm run build && npm run build --prefix server",
   "outputDirectory": "dist",
   "installCommand": "npm install && npm install --prefix server --omit=optional",
+  "functions": {
+    "api/[...path].ts": {
+      "includeFiles": "server/dist/**",
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
