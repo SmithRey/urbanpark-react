@@ -5,7 +5,8 @@ import {
 } from '../domain.js'
 import { colombiaNow } from '../parkingBilling.js'
 import { completeTariffs } from '../tariffDefaults.js'
-import { getPool, sql } from '../db/pool.js'
+import sql from 'mssql'
+import { getPool } from '../db/pool.js'
 import type { DataAccess, UserRow } from './types.js'
 
 function mapUser(row: Record<string, unknown>): UserRow {

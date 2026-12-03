@@ -1,6 +1,4 @@
 import { config } from '../config.js'
-import { getPool } from '../db/pool.js'
-import { mssqlData } from './mssqlData.js'
 import { supabaseData } from './supabaseData.js'
 import type { DataAccess } from './types.js'
 
@@ -14,6 +12,10 @@ export async function getDataAccess(): Promise<DataAccess> {
     return dataAccess
   }
 
+  const [{ getPool }, { mssqlData }] = await Promise.all([
+    import('../db/pool.js'),
+    import('./mssqlData.js'),
+  ])
   await getPool()
   dataAccess = mssqlData
   return dataAccess

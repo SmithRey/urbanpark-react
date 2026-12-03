@@ -1,14 +1,15 @@
-import sql from 'mssql/msnodesqlv8.js'
 import type { ConnectionPool } from 'mssql'
 import { config } from '../config.js'
-
-export { sql }
 
 let pool: ConnectionPool | null = null
 
 export async function getPool(): Promise<ConnectionPool> {
   if (!pool) {
-    pool = (await sql.connect(config.sql)) as ConnectionPool
+    const driver =
+      process.platform === 'win32'
+        ? (await import('mssql/msnodesqlv8.js')).default
+        : (await import('mssql')).default
+    pool = (await driver.connect(config.sql)) as ConnectionPool
   }
   return pool
 }
