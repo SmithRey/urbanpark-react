@@ -10,6 +10,7 @@ import {
   plateMaxLengthForEntry,
   platePatternAttrForType,
   platePlaceholderForType,
+  PLATE_EXIT_LOOKUP_HINT,
 } from '../services/parkingBilling'
 import { day, pesos, when } from '../services/parkFormat'
 import { exportReceiptPdf } from '../services/exportReceiptPdf'
@@ -138,7 +139,7 @@ export function DashboardPage() {
         <div className="dash-col">
           <section className="panel">
             <h2>Registrar ingreso</h2>
-            <form className="form-stack" onSubmit={onEntry}>
+            <form className="form-stack" onSubmit={onEntry} noValidate>
               <label>
                 Tipo de vehículo
                 <select
@@ -189,7 +190,7 @@ export function DashboardPage() {
                   required
                   className="plate-input"
                   pattern="[A-Za-z0-9]{3,8}"
-                  title="Entre 3 y 8 letras o números (para retirar placas antiguas solo numéricas)."
+                  title={PLATE_EXIT_LOOKUP_HINT}
                   autoComplete="off"
                 />
               </label>

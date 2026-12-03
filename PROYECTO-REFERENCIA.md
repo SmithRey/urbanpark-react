@@ -173,7 +173,8 @@ Script: `database/CreateUrbanParkDb.sql`
 
 Implementadas en `server/src/parkingBilling.ts` (y parte en cliente para estimados):
 
-- **Placa:** 3–8 caracteres alfanuméricos, normalizada a mayúsculas.
+- **Placa (ingreso):** formato fijo de **6 caracteres** según tipo (Carro/Camión `AAA000`, Moto `AAA00A`, Bicicleta `BIC001`–`BIC020`); mayúsculas.
+- **Placa (egreso):** 3–8 alfanuméricos para placas antiguas ya registradas.
 - **Horas cobradas:** diferencia ingreso–egreso, redondeo **hacia arriba** (`Math.ceil`); mínimo **1 hora** si el tiempo es ≤ 0 o muy corto.
 - **Total:** `hoursCharged * ratePerHour` (tarifa congelada al ingreso en `Vehicles.RatePerHour`).
 - **Zona horaria:** `America/Bogota` (`colombiaNow()` en servidor).

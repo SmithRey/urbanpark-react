@@ -14,25 +14,25 @@ const PLATE_BY_TYPE: Record<
     pattern: /^[A-Z]{3}\d{3}$/,
     patternAttr: '[A-Za-z]{3}[0-9]{3}',
     placeholder: 'VUS123',
-    hint: 'Carro o camioneta: 3 letras y 3 números (ej. VUS123).',
+    hint: 'Carro o camioneta: exactamente 6 caracteres — 3 letras y 3 números (ej. VUS123).',
   },
   Camión: {
     pattern: /^[A-Z]{3}\d{3}$/,
     patternAttr: '[A-Za-z]{3}[0-9]{3}',
     placeholder: 'TRK890',
-    hint: 'Camión: 3 letras y 3 números (ej. TRK890).',
+    hint: 'Camión: exactamente 6 caracteres — 3 letras y 3 números (ej. TRK890).',
   },
   Moto: {
     pattern: /^[A-Z]{3}\d{2}[A-Z]$/,
     patternAttr: '[A-Za-z]{3}[0-9]{2}[A-Za-z]',
     placeholder: 'WUF62C',
-    hint: 'Moto: 3 letras, 2 números y 1 letra (ej. WUF62C).',
+    hint: 'Moto: exactamente 6 caracteres — 3 letras, 2 números y 1 letra (ej. WUF62C).',
   },
   Bicicleta: {
     pattern: /^BIC(00[1-9]|01[0-9]|020)$/,
     patternAttr: 'BIC(00[1-9]|01[0-9]|020)',
     placeholder: 'BIC001',
-    hint: 'Bicicleta: BIC y número del 001 al 020 (ej. BIC018).',
+    hint: 'Bicicleta: exactamente 6 caracteres — BIC y número del 001 al 020 (ej. BIC018).',
   },
 }
 
@@ -58,23 +58,30 @@ export function platePlaceholderForType(type: string): string {
   return PLATE_BY_TYPE[type as PlateVehicleType]?.placeholder ?? ''
 }
 
+export const PLATE_ENTRY_LENGTH = 6
+
+export const PLATE_EXIT_LOOKUP_HINT =
+  'Placa de salida: entre 3 y 8 letras o números (acepta placas antiguas registradas antes del formato fijo).'
+
 export function plateMaxLengthForEntry(type: string): number {
-  return type === 'Bicicleta' || type === 'Carro' || type === 'Camión' || type === 'Moto' ? 6 : 8
+  return type === 'Bicicleta' || type === 'Carro' || type === 'Camión' || type === 'Moto'
+    ? PLATE_ENTRY_LENGTH
+    : 8
 }
 
 export function normalizePlateForEntry(
   raw: string | null | undefined,
   type: string,
 ): { plate: string } | { plate: null; message: string } {
-  const plate = scrubPlate(raw)
-  if (!plate) {
-    return { plate: null, message: 'Ingresa la placa del vehículo.' }
-  }
   const rule = PLATE_BY_TYPE[type as PlateVehicleType]
   if (!rule) {
     return { plate: null, message: 'Selecciona un tipo de vehículo válido.' }
   }
-  if (!rule.pattern.test(plate)) {
+  if (!raw?.trim()) {
+    return { plate: null, message: rule.hint }
+  }
+  const plate = scrubPlate(raw)
+  if (!plate || plate.length !== PLATE_ENTRY_LENGTH || !rule.pattern.test(plate)) {
     return { plate: null, message: rule.hint }
   }
   return { plate }

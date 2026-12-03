@@ -23,7 +23,11 @@ import {
   logout as authLogout,
   registerEmployee as authRegisterEmployee,
 } from '../services/authService'
-import { normalizePlateForEntry, normalizePlateForLookup } from '../services/parkingBilling'
+import {
+  normalizePlateForEntry,
+  normalizePlateForLookup,
+  PLATE_EXIT_LOOKUP_HINT,
+} from '../services/parkingBilling'
 import { fetchDashboard, patchTariff, postEntry, postExit } from '../services/parkingApi'
 
 type Alert = {
@@ -191,7 +195,7 @@ export function UrbanParkProvider({ children }: { children: ReactNode }) {
       if (!normalizePlateForLookup(plate)) {
         setAlert({
           kind: 'danger',
-          message: 'Escribe la placa del vehículo que sale: entre 3 y 8 letras o números.',
+          message: PLATE_EXIT_LOOKUP_HINT,
         })
         return
       }

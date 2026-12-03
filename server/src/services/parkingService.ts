@@ -12,6 +12,7 @@ import {
   normalizePlateForEntry,
   normalizePlateForLookup,
   pesos,
+  PLATE_EXIT_LOOKUP_HINT,
   when,
 } from '../parkingBilling.js'
 
@@ -74,8 +75,7 @@ export async function registerExit(plateRaw: string): Promise<OperationResult> {
   if (!plate) {
     return {
       ok: false,
-      message:
-        'Escribe la placa del vehículo que sale: entre 3 y 8 letras o números.',
+      message: PLATE_EXIT_LOOKUP_HINT,
     }
   }
 
