@@ -1,5 +1,4 @@
-import serverless from 'serverless-http'
 import { createApp } from '../server/dist/app.js'
 
-const app = createApp()
-export default serverless(app)
+/** Vercel Fluid / Node 26: exportar Express directamente (sin serverless-http). */
+export default createApp()

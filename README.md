@@ -116,7 +116,7 @@ El cliente React incluye `@supabase/supabase-js` (`src/lib/supabase.ts`) con las
 | `SUPABASE_SERVICE_ROLE_KEY` | API (secreto) |
 | `CORS_ORIGIN` | URL de tu app en Vercel |
 
-4. `vercel.json` en la raíz enruta `/api/*` a `api/index.ts` (Express + `serverless-http`) y el resto al SPA.
+4. `vercel.json` enruta `/api/*` a `api/index.ts` (Express exportado directamente para Vercel) y el resto al SPA.
 
 En local, `npm run dev:all` sigue usando SQL Server; Vercel usa Supabase automáticamente con las variables anteriores.
 
