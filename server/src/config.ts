@@ -75,6 +75,11 @@ export function assertProductionConfig(): void {
       throw new Error('Con DB_BACKEND=supabase necesitas SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.')
     }
   }
+  if (process.env.VERCEL && dbBackend === 'mssql') {
+    throw new Error(
+      'En Vercel no hay SQL Server local: define DB_BACKEND=supabase, SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.',
+    )
+  }
 }
 
 function envFlag(name: string, defaultValue: boolean): boolean {

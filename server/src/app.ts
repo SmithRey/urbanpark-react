@@ -26,16 +26,39 @@ export function createApp(): express.Express {
   )
   app.use(express.json({ limit: '64kb' }))
 
-  app.get('/api/health', (_req, res) => {
+  function sendHealth(res: express.Response): void {
     res.json(
       config.isProduction
         ? { ok: true, service: 'urbanpark-api' }
         : { ok: true, service: 'urbanpark-api', db: config.dbBackend },
     )
+  }
+
+  function isHealthRequest(req: express.Request): boolean {
+    const pathOnly = (req.originalUrl || req.url || req.path || '').split('?')[0]
+    return (
+      pathOnly === '/api/health' ||
+      pathOnly === '/health' ||
+      pathOnly.endsWith('/health') ||
+      req.path === '/api/health' ||
+      req.path === '/health'
+    )
+  }
+
+  app.use((req, res, next) => {
+    if (isHealthRequest(req)) {
+      sendHealth(res)
+      return
+    }
+    next()
+  })
+
+  app.get('/api/health', (_req, res) => {
+    sendHealth(res)
   })
 
   app.use(async (req, res, next) => {
-    if (req.path === '/api/health') {
+    if (isHealthRequest(req)) {
       next()
       return
     }
