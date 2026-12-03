@@ -13,6 +13,8 @@ Aplicación de parqueadero **Urban Park**: proyecto independiente con frontend R
 
 ## 1. Crear la base de datos (una vez)
 
+Los scripts en `database/` (SQL Server y `database/supabase/`) son **solo esquema**; no incluyen datos de producción.
+
 En **SSMS**, ejecuta:
 
 `database/CreateUrbanParkDb.sql`
