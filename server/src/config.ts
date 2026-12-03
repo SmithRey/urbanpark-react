@@ -35,7 +35,15 @@ function buildSqlConfig(): MssqlConfig | string {
 }
 
 const jwtSecret = process.env.JWT_SECRET ?? 'dev-only-change-me'
-const isProduction = process.env.NODE_ENV === 'production'
+
+/** Vercel inyecta VERCEL_ENV; no usar NODE_ENV en variables de build (rompe npm install). */
+function isProductionEnv(): boolean {
+  const vercel = process.env.VERCEL_ENV?.trim()
+  if (vercel === 'production' || vercel === 'preview') return true
+  return process.env.NODE_ENV === 'production'
+}
+
+const isProduction = isProductionEnv()
 
 const WEAK_JWT_MARKERS = ['dev-only-change-me', 'cambia-este-secreto', 'urbanpark-dev'] as const
 
@@ -85,7 +93,7 @@ function resolveDbBackend(): DbBackend {
 
 const dbBackend = resolveDbBackend()
 
-if (dbBackend === 'supabase' && process.env.NODE_ENV === 'production') {
+if (dbBackend === 'supabase' && isProduction) {
   if (!process.env.SUPABASE_URL?.trim() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
     console.error('Con DB_BACKEND=supabase necesitas SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.')
     process.exit(1)

@@ -119,3 +119,13 @@ El cliente React incluye `@supabase/supabase-js` (`src/lib/supabase.ts`) con las
 4. `vercel.json` en la raíz enruta `/api/*` a `api/index.ts` (Express + `serverless-http`) y el resto al SPA.
 
 En local, `npm run dev:all` sigue usando SQL Server; Vercel usa Supabase automáticamente con las variables anteriores.
+
+### Despliegue rápido (CLI)
+
+```powershell
+cd C:\Users\smith\Desktop\UrbanPark-React
+npx vercel login
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-vercel.ps1
+```
+
+El script lee `.env` y `server\.env` (sin subirlos a Git), configura variables en Vercel y hace `deploy --prod`.
