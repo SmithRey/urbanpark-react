@@ -54,6 +54,12 @@ npm run dev:all
 | `admin@urbanpark.com` | `Admin123!` | Administrador |
 | `caja@urbanpark.com` | `Empleado123!` | Empleado |
 
+Solo para **desarrollo** o pruebas controladas. La API las crea con `seed.ts` **únicamente** si `SEED_DEMO=true` y la tabla `users` está vacía.
+
+En **producción (Vercel)** conviene `SEED_DEMO=false` y `ALLOW_REGISTRATION=false` (el script `deploy-vercel.ps1` los deja así). Con `SEED_DEMO=false` **no** se crean usuarios demo en cada arranque ni en cada deploy.
+
+Las cuentas de prueba usadas en demos o capturas pueden seguir existiendo en Supabase si se generaron durante la **configuración inicial** (sembrado manual, SQL o un deploy temporal con `SEED_DEMO=true`). Eso no contradice tener `SEED_DEMO=false` en Production: solo evita **nuevos** seeds automáticos.
+
 ## Scripts
 
 | Comando | Descripción |
@@ -115,8 +121,12 @@ El cliente React incluye `@supabase/supabase-js` (`src/lib/supabase.ts`) con las
 | `SUPABASE_URL` | API |
 | `SUPABASE_SERVICE_ROLE_KEY` | API (secreto) |
 | `CORS_ORIGIN` | URL de tu app en Vercel |
+| `ALLOW_REGISTRATION` | `false` en producción |
+| `SEED_DEMO` | `false` en producción |
 
 4. `vercel.json` enruta `/api/*` a `api/index.ts` (Express exportado directamente para Vercel) y el resto al SPA.
+
+No definas `NODE_ENV` manualmente en Vercel (puede romper la instalación de dependencias de build).
 
 En local, `npm run dev:all` sigue usando SQL Server; Vercel usa Supabase automáticamente con las variables anteriores.
 

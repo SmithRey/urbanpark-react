@@ -161,11 +161,11 @@ Script: `database/CreateUrbanParkDb.sql`
 
 ### Seed automático (al iniciar API)
 
-`server/src/db/seed.ts`:
+`server/src/db/seed.ts` (al primer request que llama `prepareApi()`):
 
 - Tarifas por defecto si faltan: Carro 3000, Moto 1500, Bicicleta 500, Camión 6000 (COP/hora).
-- Usuarios demo si la tabla está vacía (ver sección 8).
-- Vehículos de ejemplo en parqueadero e historial.
+- Usuarios y vehículos demo **solo** si `SEED_DEMO=true` **y** las tablas están vacías (ver sección 8).
+- En producción con `SEED_DEMO=false` (Vercel): no se insertan usuarios demo ni vehículos de ejemplo en cada despliegue.
 
 ---
 
@@ -190,6 +190,8 @@ Tipos de vehículo: `Carro`, `Moto`, `Bicicleta`, `Camión`.
 | --- | --- | --- |
 | `admin@urbanpark.com` | `Admin123!` | Administrador |
 | `caja@urbanpark.com` | `Empleado123!` | Empleado |
+
+Documentadas para desarrollo local. En Vercel, `SEED_DEMO=false` impide que la API las cree de nuevo; si `admin@` / `caja@` existen en Supabase, suele deberse a un **seed inicial** (deploy temporal con `SEED_DEMO=true`, pruebas locales con Supabase o inserción manual). Para producción real: rotar contraseñas o reemplazar por cuentas no públicas.
 
 Solo el administrador puede cambiar tarifas (`canEditTariffs` / middleware en PATCH tariffs).
 
