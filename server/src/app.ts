@@ -5,6 +5,15 @@ import { authRouter } from './routes/auth.js'
 import { parkingRouter } from './routes/parking.js'
 import { getTariffs } from './services/parkingService.js'
 
+let apiReady: Promise<void> | null = null
+
+async function ensureApiReady(): Promise<void> {
+  if (!apiReady) {
+    apiReady = import('./bootstrap.js').then((m) => m.prepareApi())
+  }
+  await apiReady
+}
+
 export function createApp(): express.Express {
   const app = express()
 
@@ -23,6 +32,19 @@ export function createApp(): express.Express {
         ? { ok: true, service: 'urbanpark-api' }
         : { ok: true, service: 'urbanpark-api', db: config.dbBackend },
     )
+  })
+
+  app.use(async (req, res, next) => {
+    if (req.path === '/api/health') {
+      next()
+      return
+    }
+    try {
+      await ensureApiReady()
+      next()
+    } catch (err) {
+      next(err)
+    }
   })
 
   app.get('/api/public/tariffs', async (_req, res) => {
