@@ -10,7 +10,9 @@ import {
   chargeableHours,
   colombiaNow,
   normalizePlate,
+  normalizePlateForLookup,
   pesos,
+  PLATE_VALIDATION_HINT,
   when,
 } from '../parkingBilling.js'
 
@@ -39,8 +41,7 @@ export async function registerEntry(plateRaw: string, type: string): Promise<Ope
   if (!plate) {
     return {
       ok: false,
-      message:
-        'La placa debe tener entre 3 y 8 letras o números. No se guarda ningún dato del propietario.',
+      message: PLATE_VALIDATION_HINT,
     }
   }
   if (!VehicleTypes.includes(type as VehicleType)) {
@@ -72,11 +73,12 @@ export async function registerEntry(plateRaw: string, type: string): Promise<Ope
 }
 
 export async function registerExit(plateRaw: string): Promise<OperationResult> {
-  const plate = normalizePlate(plateRaw)
+  const plate = normalizePlateForLookup(plateRaw)
   if (!plate) {
     return {
       ok: false,
-      message: 'Escribe la placa del vehículo que sale. Solo letras y números, entre 3 y 8.',
+      message:
+        'Escribe la placa del vehículo que sale: entre 3 y 8 letras o números.',
     }
   }
 

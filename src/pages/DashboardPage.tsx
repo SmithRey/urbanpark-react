@@ -4,7 +4,7 @@ import { AlertBanner } from '../components/AlertBanner'
 import { TicketReceipt } from '../components/TicketReceipt'
 import { useUrbanPark } from '../context/UrbanParkContext'
 import { VehicleTypes } from '../domain/types'
-import { elapsed } from '../services/parkingBilling'
+import { elapsed, PLATE_VALIDATION_HINT } from '../services/parkingBilling'
 import { day, pesos, when } from '../services/parkFormat'
 import { exportReceiptPdf } from '../services/exportReceiptPdf'
 import { estimatedTotal } from '../services/parkingService'
@@ -142,6 +142,9 @@ export function DashboardPage() {
                   placeholder="ABC123"
                   required
                   className="plate-input"
+                  pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{3,8}"
+                  title={PLATE_VALIDATION_HINT}
+                  autoComplete="off"
                 />
               </label>
               <label>
@@ -172,6 +175,9 @@ export function DashboardPage() {
                   placeholder="ABC123"
                   required
                   className="plate-input"
+                  pattern="[A-Za-z0-9]{3,8}"
+                  title="Entre 3 y 8 letras o números (para retirar placas antiguas solo numéricas)."
+                  autoComplete="off"
                 />
               </label>
               <button type="submit" className="btn btn-park w-full">

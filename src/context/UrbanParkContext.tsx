@@ -23,6 +23,11 @@ import {
   logout as authLogout,
   registerEmployee as authRegisterEmployee,
 } from '../services/authService'
+import {
+  normalizePlate,
+  normalizePlateForLookup,
+  PLATE_VALIDATION_HINT,
+} from '../services/parkingBilling'
 import { fetchDashboard, patchTariff, postEntry, postExit } from '../services/parkingApi'
 
 type Alert = {
@@ -166,6 +171,10 @@ export function UrbanParkProvider({ children }: { children: ReactNode }) {
 
   const registerEntryAction = useCallback(
     async (plate: string, type: string) => {
+      if (!normalizePlate(plate)) {
+        setAlert({ kind: 'danger', message: PLATE_VALIDATION_HINT })
+        return
+      }
       try {
         const result = await postEntry(plate, type)
         applyParkingResult(result)
@@ -182,6 +191,13 @@ export function UrbanParkProvider({ children }: { children: ReactNode }) {
 
   const registerExitAction = useCallback(
     async (plate: string) => {
+      if (!normalizePlateForLookup(plate)) {
+        setAlert({
+          kind: 'danger',
+          message: 'Escribe la placa del vehículo que sale: entre 3 y 8 letras o números.',
+        })
+        return
+      }
       try {
         const result = await postExit(plate)
         applyParkingResult(result)
