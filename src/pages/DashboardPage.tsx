@@ -4,7 +4,13 @@ import { AlertBanner } from '../components/AlertBanner'
 import { TicketReceipt } from '../components/TicketReceipt'
 import { useUrbanPark } from '../context/UrbanParkContext'
 import { VehicleTypes } from '../domain/types'
-import { elapsed, PLATE_VALIDATION_HINT } from '../services/parkingBilling'
+import {
+  elapsed,
+  plateHintForType,
+  plateMaxLengthForEntry,
+  platePatternAttrForType,
+  platePlaceholderForType,
+} from '../services/parkingBilling'
 import { day, pesos, when } from '../services/parkFormat'
 import { exportReceiptPdf } from '../services/exportReceiptPdf'
 import { estimatedTotal } from '../services/parkingService'
@@ -134,28 +140,35 @@ export function DashboardPage() {
             <h2>Registrar ingreso</h2>
             <form className="form-stack" onSubmit={onEntry}>
               <label>
-                Placa
-                <input
-                  value={entryPlate}
-                  onChange={(e) => setEntryPlate(e.target.value.toUpperCase())}
-                  maxLength={8}
-                  placeholder="ABC123"
-                  required
-                  className="plate-input"
-                  pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{3,8}"
-                  title={PLATE_VALIDATION_HINT}
-                  autoComplete="off"
-                />
-              </label>
-              <label>
                 Tipo de vehículo
-                <select value={entryType} onChange={(e) => setEntryType(e.target.value)} required>
+                <select
+                  value={entryType}
+                  onChange={(e) => {
+                    setEntryType(e.target.value)
+                    setEntryPlate('')
+                  }}
+                  required
+                >
                   {VehicleTypes.map((type) => (
                     <option key={type} value={type}>
                       {type} · {pesos(tariffs[type])} / hora
                     </option>
                   ))}
                 </select>
+              </label>
+              <label>
+                Placa
+                <input
+                  value={entryPlate}
+                  onChange={(e) => setEntryPlate(e.target.value.toUpperCase())}
+                  maxLength={plateMaxLengthForEntry(entryType)}
+                  placeholder={platePlaceholderForType(entryType)}
+                  required
+                  className="plate-input"
+                  pattern={platePatternAttrForType(entryType)}
+                  title={plateHintForType(entryType)}
+                  autoComplete="off"
+                />
               </label>
               <button type="submit" className="btn btn-park w-full">
                 Registrar entrada

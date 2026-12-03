@@ -9,10 +9,9 @@ import { getDataAccess } from '../data/index.js'
 import {
   chargeableHours,
   colombiaNow,
-  normalizePlate,
+  normalizePlateForEntry,
   normalizePlateForLookup,
   pesos,
-  PLATE_VALIDATION_HINT,
   when,
 } from '../parkingBilling.js'
 
@@ -37,13 +36,6 @@ export async function getStats(): Promise<{ inside: number; exitsToday: number; 
 }
 
 export async function registerEntry(plateRaw: string, type: string): Promise<OperationResult> {
-  const plate = normalizePlate(plateRaw)
-  if (!plate) {
-    return {
-      ok: false,
-      message: PLATE_VALIDATION_HINT,
-    }
-  }
   if (!VehicleTypes.includes(type as VehicleType)) {
     return {
       ok: false,
@@ -51,6 +43,11 @@ export async function registerEntry(plateRaw: string, type: string): Promise<Ope
     }
   }
   const vehicleType = type as VehicleType
+  const normalized = normalizePlateForEntry(plateRaw, vehicleType)
+  if (normalized.plate === null) {
+    return { ok: false, message: normalized.message }
+  }
+  const plate = normalized.plate
   const db = await getDataAccess()
 
   if (await db.hasActiveVehicle(plate)) {

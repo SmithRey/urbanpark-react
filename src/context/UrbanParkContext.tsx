@@ -23,11 +23,7 @@ import {
   logout as authLogout,
   registerEmployee as authRegisterEmployee,
 } from '../services/authService'
-import {
-  normalizePlate,
-  normalizePlateForLookup,
-  PLATE_VALIDATION_HINT,
-} from '../services/parkingBilling'
+import { normalizePlateForEntry, normalizePlateForLookup } from '../services/parkingBilling'
 import { fetchDashboard, patchTariff, postEntry, postExit } from '../services/parkingApi'
 
 type Alert = {
@@ -171,8 +167,9 @@ export function UrbanParkProvider({ children }: { children: ReactNode }) {
 
   const registerEntryAction = useCallback(
     async (plate: string, type: string) => {
-      if (!normalizePlate(plate)) {
-        setAlert({ kind: 'danger', message: PLATE_VALIDATION_HINT })
+      const normalized = normalizePlateForEntry(plate, type)
+      if (normalized.plate === null) {
+        setAlert({ kind: 'danger', message: normalized.message })
         return
       }
       try {
